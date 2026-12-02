@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 51cfd709-41ea-4078-82e4-7a1addcdd1c8
+
+cloudResources:
+  collections:
+    ../postman/collections/WebLarek: 3e2d8606-73df-4dca-a0a6-af3d9579e2d8
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/
