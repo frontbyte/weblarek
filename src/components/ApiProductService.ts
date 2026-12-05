@@ -4,8 +4,8 @@ import { IProductsApiResponse, ISuccessfullOrder, IOrder } from "../types";
 export class ApiProductService {
     api: IApi;
 
-    constructor(Api: IApi) {
-        this.api = Api;
+    constructor(api: IApi) {
+        this.api = api;
     }
 
     getProducts(): Promise<IProductsApiResponse> {

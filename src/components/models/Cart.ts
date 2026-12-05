@@ -1,19 +1,20 @@
 import { IProduct } from "../../types";
+import { cloneItems } from "../../utils/utils";
 
 export class Cart {
     protected products: IProduct[] = [];
 
     getProducts(): IProduct[] {
-        return this.products;
+        return cloneItems(this.products);
     }
 
     addProduct(product: IProduct) {
-        this.products.push(product);
+        this.products.push({ ...product });
     }
 
-    deleteProduct(product: IProduct) {
+    deleteProduct(id: string) {
         const indexToDelete: number = this.products.findIndex(
-            (currentProduct) => currentProduct.id === product.id,
+            (currentProduct) => currentProduct.id === id,
         );
         if (indexToDelete >= 0) {
             this.products.splice(indexToDelete, 1);

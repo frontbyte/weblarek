@@ -1,33 +1,42 @@
-import { TPayment, IBuyer, IInvalidBuyer } from "../../types";
+import { TPayment, IBuyer, TInvalidBuyer } from "../../types";
 
-export class Buyer implements IBuyer {
-    payment: TPayment | null = null;
-    email: string | undefined;
-    phone: string | undefined;
-    address: string | undefined;
+export class Buyer {
+    protected payment: TPayment | null = null;
+    protected email: string | null = null;
+    protected phone: string | null = null;
+    protected address: string | null = null;
 
-    validateBuyer(): IInvalidBuyer {
-        const result: IInvalidBuyer = {};
-        if (!this.payment) {
+    validateBuyer(): TInvalidBuyer {
+        const result: TInvalidBuyer = {};
+
+        if (!this.payment || !this.payment.trim()) {
             result.payment = "Не выбран вид оплаты";
         }
-        if (!this.email) {
+        if (!this.email || !this.email.trim()) {
             result.email = "Не указан email";
         }
-        if (!this.phone) {
+        if (!this.phone || !this.phone.trim()) {
             result.phone = "Не указан телефон";
         }
-        if (!this.address) {
+        if (!this.address || !this.address.trim()) {
             result.address = "Не указан адрес";
         }
         return result;
     }
 
-    setBuyer(buyer: IBuyer) {
-        this.payment = buyer.payment ?? this.payment;
-        this.email = buyer.email ?? this.email;
-        this.phone = buyer.phone ?? this.phone;
-        this.address = buyer.address ?? this.address;
+    setBuyer(buyer: Partial<IBuyer>) {
+        if (buyer.payment !== undefined) {
+            this.payment = buyer.payment;
+        }
+        if (buyer.email !== undefined) {
+            this.email = buyer.email;
+        }
+        if (buyer.phone !== undefined) {
+            this.phone = buyer.phone;
+        }
+        if (buyer.address !== undefined) {
+            this.address = buyer.address;
+        }
     }
 
     getBuyer(): IBuyer {

@@ -2,13 +2,6 @@ export type ApiPostMethods = "POST" | "PUT" | "DELETE";
 
 export type TPayment = "CARD" | "ONLINE";
 
-export interface IInvalidBuyer {
-    payment?: string;
-    email?: string;
-    phone?: string;
-    address?: string;
-}
-
 export interface IApi {
     get<T extends object>(uri: string): Promise<T>;
     post<T extends object>(
@@ -29,10 +22,12 @@ export interface IProduct {
 
 export interface IBuyer {
     payment: TPayment | null;
-    email: string | undefined;
-    phone: string | undefined;
-    address: string | undefined;
+    email: string | null;
+    phone: string | null;
+    address: string | null;
 }
+
+export type TInvalidBuyer = Partial<Record<keyof IBuyer, string>>;
 
 export interface IProductsApiResponse {
     total: number;

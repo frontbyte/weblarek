@@ -15,9 +15,17 @@ console.log("Тестируем модель каталога товаров");
 
 //Наполняем католог моковыми данными
 products.setProducts(apiProducts.items);
-
-// Проверяем наличие данных в каталого
+// Проверяем наличие данных в каталоге
 console.log("Все товары:", products.getProducts());
+
+// Проверяем доступ на изменение данных в каталоге, через метод getProducts()
+products.getProducts().forEach((product) => {
+    product.price = 0;
+});
+console.log(
+    "Попытались получить доступ к товарам и изменить данные",
+    products.getProducts(),
+);
 
 // Проверяем, что можно получить товар по ID
 console.log("Товар по id:", products.getProduct(apiProducts.items[0].id));
@@ -40,15 +48,15 @@ cart.addProduct(apiProducts.items[0]);
 console.log("Корзина товаров:", cart.getProducts());
 
 // Удалим товар из корзины
-cart.deleteProduct(apiProducts.items[3]);
+cart.deleteProduct(apiProducts.items[3].id);
 
 // Проверим наличие товара в корзине
 console.log(
-    `Есть ли ${apiProducts.items[3].title} в корзине`,
+    `Есть ли "${apiProducts.items[3].title}" в корзине:`,
     cart.isInCart(apiProducts.items[3].id),
 );
 console.log(
-    `Есть ли ${apiProducts.items[0].title} в корзине`,
+    `Есть ли "${apiProducts.items[0].title}" в корзине:`,
     cart.isInCart(apiProducts.items[0].id),
 );
 
@@ -78,34 +86,44 @@ buyer.setBuyer({
 // Проверяем данные покупателя
 console.log("Покупатель:", buyer.getBuyer());
 
+// Изменим отдельные поля
+buyer.setBuyer({
+    payment: null,
+    address: "Moscow",
+});
+console.log("Покупатель с обновленными полями:", buyer.getBuyer());
+
 // Очищаем данные покупателя
 buyer.clear();
 
 //Проверяем работу валидации покупателя
-console.log("Валидация покупателя:", buyer.validateBuyer());
+console.log("Валидация покупателя (все поля пустые):", buyer.validateBuyer());
 
 buyer.setBuyer({
     payment: "CARD",
-    email: "",
+    email: "  ",
     phone: "+79876543210",
     address: "",
 });
 
 console.log("Валидация покупателя:", buyer.validateBuyer());
 
-// создадим новый экземпляр каталога, для хранения данных полученных с сервера
-const productsFromApi = new Products();
-
 //  тестируем работу сервера
 console.log("Тестируем работу сервера");
-const apiProductService = new ApiProductService(new Api(API_URL));
+
+// создадим экземпляр класса Api
+const api = new Api(API_URL);
+
+const apiProductService = new ApiProductService(api);
 apiProductService.getProducts().then((res: IProductsApiResponse) => {
     console.log("Данные полученные с сервера", res.items);
-    productsFromApi.setProducts(res.items);
+    products.setProducts(res.items);
 
     // Выведем каталог товаров сохраненный в модели каталога
     console.log(
         "Каталог товаров, полученны со сервера и сохраненный в модели:",
-        productsFromApi.getProducts(),
+        products.getProducts(),
     );
-});
+}).catch((error) => {
+    console.log("Ошибка получения данных с сервера! Код ошибки:", error)
+})
