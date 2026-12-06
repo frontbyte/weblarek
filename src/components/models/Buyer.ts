@@ -50,8 +50,8 @@ export class Buyer {
 
     clear() {
         this.payment = null;
-        this.email = "";
-        this.phone = "";
-        this.address = "";
+        this.email = null;
+        this.phone = null;
+        this.address = null;
     }
 }
