@@ -39,7 +39,9 @@ export interface ISuccessfullOrder {
     total: number;
 }
 
-export interface IOrder extends IBuyer {
+export type TOrder = {
+    [Field in keyof IBuyer]: NonNullable<IBuyer[Field]>;
+} & {
     total: number;
     items: string[];
-}
+};

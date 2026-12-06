@@ -1,5 +1,5 @@
 import { IApi } from "../types";
-import { IProductsApiResponse, ISuccessfullOrder, IOrder } from "../types";
+import { IProductsApiResponse, ISuccessfullOrder, TOrder } from "../types";
 
 export class ApiProductService {
     api: IApi;
@@ -12,7 +12,7 @@ export class ApiProductService {
         return this.api.get("/product/");
     }
 
-    postOrder(order: IOrder): Promise<ISuccessfullOrder> {
+    postOrder(order: TOrder): Promise<ISuccessfullOrder> {
         return this.api.post("/order/", order);
     }
 }
