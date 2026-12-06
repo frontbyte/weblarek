@@ -1,5 +1,5 @@
 import { IProduct } from "../../types";
-import { cloneItems } from "../../utils/utils";
+import { cloneItems } from "../../utils/arrayUtils";
 
 export class Products {
     protected products: IProduct[] = [];
