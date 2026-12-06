@@ -83,6 +83,9 @@ buyer.setBuyer({
     address: "Russia",
 });
 
+// Проверяем работу валидации при валидных данных покупателя
+console.log("Валидация покупателя (все поля заполнены):", buyer.validateBuyer());
+
 // Проверяем данные покупателя
 console.log("Покупатель:", buyer.getBuyer());
 
