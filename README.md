@@ -161,6 +161,7 @@ Presenter - презентер содержит основную логику п
 `selectedProduct: IProduct | undefined` - товар, выбранный для подробного отображения.
 
 Методы:
+`findProductById(id: string): IProduct | undefined` - ищет в каталоге товар по id и возвращает его;
 `getProducts(): IProduct[] | undefined` - возвращает массив товаров из модели.
 `setProducts(products: IProduct[]): void` - сохраненяет в поле класса `products` коллекцию товаров, переданную в параметрах.
 `getProduct(id: string): IProduct | undefined` - возвращает один товар по его id;
