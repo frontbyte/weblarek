@@ -159,13 +159,6 @@ export function createElement<T extends HTMLElement>(
     return element;
 }
 
-export function findItemById(
-    id: string,
-    items: IProduct[],
-): IProduct | undefined {
-    return items.find((item: IProduct) => item.id === id);
-}
-
 export function cloneItems(items: IProduct[]): IProduct[] {
     return items.map((item: IProduct) => ({ ...item }));
 }

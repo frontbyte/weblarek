@@ -1,9 +1,13 @@
 import { IProduct } from "../../types";
-import { cloneItems, findItemById } from "../../utils/utils";
+import { cloneItems } from "../../utils/utils";
 
 export class Products {
     protected products: IProduct[] = [];
     protected selectedProduct: IProduct | undefined;
+
+    private findProductById(id: string): IProduct | undefined {
+        return this.products.find((product: IProduct) => product.id === id);
+    }
 
     getProducts(): IProduct[] {
         return cloneItems(this.products);
@@ -14,14 +18,14 @@ export class Products {
     }
 
     getProduct(id: string): IProduct | undefined {
-        const foundProduct = findItemById(id, this.products);
+        const foundProduct = this.findProductById(id);
         if (foundProduct) {
             return { ...foundProduct };
         }
     }
 
     setSelectedProduct(id: string) {
-        this.selectedProduct = findItemById(id, this.products);
+        this.selectedProduct = this.findProductById(id);
     }
 
     getSelectedProduct(): IProduct | undefined {
