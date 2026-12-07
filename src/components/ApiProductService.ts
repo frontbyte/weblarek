@@ -2,7 +2,7 @@ import { IApi } from "../types";
 import { IProductsApiResponse, ISuccessfullOrder, TOrder } from "../types";
 
 export class ApiProductService {
-    api: IApi;
+    private readonly api: IApi;
 
     constructor(api: IApi) {
         this.api = api;

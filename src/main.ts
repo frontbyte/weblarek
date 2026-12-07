@@ -128,5 +128,5 @@ apiProductService.getProducts().then((res: IProductsApiResponse) => {
         products.getProducts(),
     );
 }).catch((error) => {
-    console.log("Ошибка получения данных с сервера! Код ошибки:", error)
+    console.log("Не удалось загрузить каталог товаров.", error)
 })
