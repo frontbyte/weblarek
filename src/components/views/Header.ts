@@ -17,7 +17,7 @@ export class Header extends Component<IHeaderData> {
         this.counterElement = ensureElement<HTMLElement>(".header__basket-counter", this.container);
 
         this.cartButton.addEventListener('click', () => {
-            this.events.emit('cart:open')
+            this.events.emit('cart:opened')
         })
     }
 

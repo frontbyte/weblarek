@@ -26,7 +26,7 @@ export class SuccessOrder extends Component<ISuccessOrderData> {
         );
 
         this.closeSuccessButton.addEventListener("click", () => {
-            this.events.emit("order:close");
+            this.events.emit("order:closed");
         });
     }
 
