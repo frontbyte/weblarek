@@ -2,6 +2,7 @@ import { Component } from "../base/Component";
 import { ensureElement } from "../../utils/utils";
 import { IEvents } from "../base/Events";
 
+// todo: вывести этот интерфейс из уже существующего интерфейса
 interface ICartViewData {
     list: HTMLElement[];
     totalElement: number;

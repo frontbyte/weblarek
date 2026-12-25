@@ -1,6 +1,7 @@
 import { ensureElement } from "../../utils/utils";
 import { Component } from "../base/Component";
 
+// todo: вывести этот интерфейс из уже существующего интерфейса
 export interface ICardData {
     title: string;
     price: number;
