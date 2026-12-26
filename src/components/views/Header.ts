@@ -8,8 +8,8 @@ interface IHeaderData {
 }
 
 export class Header extends Component<IHeaderData> {
-    cartButton: HTMLButtonElement;
-    counterElement: HTMLElement;
+    protected cartButton: HTMLButtonElement;
+    protected counterElement: HTMLElement;
 
     constructor(container: HTMLElement, protected events: IEvents) {
         super(container);

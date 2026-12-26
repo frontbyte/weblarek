@@ -15,8 +15,8 @@ interface IGalleryProductCardActions {
 }
 
 export class GalleryProductCard extends Card<IGalleryProductCardData> {
-    categotyElement: HTMLElement;
-    imageElement: HTMLImageElement;
+    protected categotyElement: HTMLElement;
+    protected imageElement: HTMLImageElement;
 
     constructor(container: HTMLElement, actions?: IGalleryProductCardActions) {
         super(container);

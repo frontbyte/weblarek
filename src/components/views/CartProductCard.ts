@@ -10,8 +10,8 @@ interface ICartProductCardActions {
 }
 
 export class CartProductCard extends Card<ICartProductCardData> {
-    indexElement: HTMLElement;
-    deleteButton: HTMLButtonElement;
+    protected indexElement: HTMLElement;
+    protected deleteButton: HTMLButtonElement;
 
     constructor(container: HTMLElement, actions?: ICartProductCardActions) {
         super(container);

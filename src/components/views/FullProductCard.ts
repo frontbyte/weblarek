@@ -16,10 +16,10 @@ interface IFullProductCardActions {
 }
 
 export class FullProductCard extends Card<IFullProductCardData> {
-    categotyElement: HTMLElement;
-    textElement: HTMLElement;
-    addToCartButton: HTMLButtonElement;
-    imageElement: HTMLImageElement;
+    protected categotyElement: HTMLElement;
+    protected textElement: HTMLElement;
+    protected addToCartButton: HTMLButtonElement;
+    protected imageElement: HTMLImageElement;
 
     constructor(container: HTMLElement, actions?: IFullProductCardActions) {
         super(container);
