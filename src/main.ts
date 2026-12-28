@@ -18,7 +18,7 @@ import { EventEmitter } from "./components/base/Events";
 const eventsTest = new EventEmitter();
 eventsTest.onAll(({ eventName, data }) => console.log(eventName, data));
 
-const products = new Products();
+const products = new Products(eventsTest);
 console.log("Тестируем модель каталога товаров");
 
 //Наполняем католог моковыми данными
