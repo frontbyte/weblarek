@@ -33,7 +33,7 @@ export abstract class Card<T = object> extends Component<ICardData & T> {
         if (value !== null) {
             this.priceElement.textContent = `${value} синапсов`;
         } else {
-            this.priceElement.textContent = "Бесценно";
+            this.priceElement.textContent = "Недоступно";
         }
     }
 }

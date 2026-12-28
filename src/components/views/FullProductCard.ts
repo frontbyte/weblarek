@@ -8,6 +8,7 @@ interface IFullProductCardData {
     category: string;
     text: string;
     image: string;
+    isInCart: boolean;
 }
 
 type TCategoryKey = keyof typeof categoryMap;
@@ -18,7 +19,10 @@ export class FullProductCard extends Card<IFullProductCardData> {
     protected addToCartButton: HTMLButtonElement;
     protected imageElement: HTMLImageElement;
 
-    constructor(container: HTMLElement, protected events: IEvents,) {
+    constructor(
+        container: HTMLElement,
+        protected events: IEvents,
+    ) {
         super(container);
 
         this.categoryElement = ensureElement<HTMLElement>(
@@ -40,7 +44,7 @@ export class FullProductCard extends Card<IFullProductCardData> {
 
         // клик по кнопке «В корзину»
         this.addToCartButton.addEventListener("click", () => {
-        this.events.emit("card:added");
+            this.events.emit("card:added");
         });
     }
 
@@ -58,6 +62,11 @@ export class FullProductCard extends Card<IFullProductCardData> {
     }
 
     protected set image(source: string) {
-        super.setImage(this.imageElement, source, this.title)
+        super.setImage(this.imageElement, source, this.title);
+    }
+
+    // кнопка не активна если товар уже в корзине
+    protected set isInCart(value: boolean) {
+        this.addToCartButton.disabled = !value;
     }
 }
