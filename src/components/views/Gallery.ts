@@ -1,5 +1,4 @@
 import { Component } from "../base/Component";
-import { ensureElement } from "../../utils/utils";
 
 // todo: вывести этот интерфейс из уже существующего интерфейса
 interface IGalleryData {
@@ -12,7 +11,7 @@ export class Gallery extends Component<IGalleryData> {
     constructor(container: HTMLElement) {
         super(container);
 
-        this.catalogElement = ensureElement<HTMLElement>(".gallery", this.container)
+        this.catalogElement = this.container;
     }
 
     protected set catalog(items: HTMLElement[]) {

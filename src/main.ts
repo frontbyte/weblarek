@@ -1,14 +1,18 @@
 import "./scss/styles.scss";
 
-import { Products } from "./components/models/Products";
-import { Cart } from "./components/models/Cart";
-import { Buyer } from "./components/models/Buyer";
-
+// подключение API
 import { apiProducts } from "./utils/data";
 import { ApiProductService } from "./components/ApiProductService";
 import { Api } from "./components/base/Api";
 import { API_URL } from "./utils/constants";
 import { IProductsApiResponse } from "./types";
+
+// подключение моделей
+import { Products } from "./components/models/Products";
+import { Cart } from "./components/models/Cart";
+import { Buyer } from "./components/models/Buyer";
+
+// подключение слоя представления
 
 const products = new Products();
 console.log("Тестируем модель каталога товаров");
@@ -84,7 +88,10 @@ buyer.setBuyer({
 });
 
 // Проверяем работу валидации при валидных данных покупателя
-console.log("Валидация покупателя (все поля заполнены):", buyer.validateBuyer());
+console.log(
+    "Валидация покупателя (все поля заполнены):",
+    buyer.validateBuyer(),
+);
 
 // Проверяем данные покупателя
 console.log("Покупатель:", buyer.getBuyer());
@@ -118,15 +125,216 @@ console.log("Тестируем работу сервера");
 const api = new Api(API_URL);
 
 const apiProductService = new ApiProductService(api);
-apiProductService.getProducts().then((res: IProductsApiResponse) => {
-    console.log("Данные полученные с сервера", res.items);
-    products.setProducts(res.items);
+apiProductService
+    .getProducts()
+    .then((res: IProductsApiResponse) => {
+        console.log("Данные полученные с сервера", res.items);
+        products.setProducts(res.items);
 
-    // Выведем каталог товаров сохраненный в модели каталога
-    console.log(
-        "Каталог товаров, полученны со сервера и сохраненный в модели:",
-        products.getProducts(),
+        // Выведем каталог товаров сохраненный в модели каталога
+        console.log(
+            "Каталог товаров, полученны со сервера и сохраненный в модели:",
+            products.getProducts(),
+        );
+    })
+    .catch((error) => {
+        console.log("Не удалось загрузить каталог товаров.", error);
+    });
+
+/* =============================================================================== */
+/* ==================== ТЕСТИРОВАНИЕ СЛОЯ ПРЕДСТАВЛЕНИЯ =========================== */
+/* =============================================================================== */
+import { ensureElement, cloneTemplate } from "./utils/utils";
+import { GalleryProductCard } from "./components/views/GalleryProductCard";
+import { Gallery } from "./components/views/Gallery";
+import { Header } from "./components/views/Header";
+import { EventEmitter } from "./components/base/Events";
+import { Modal } from "./components/views/Modal";
+import { FullProductCard } from "./components/views/FullProductCard";
+import { CartProductCard } from "./components/views/CartProductCard";
+import { CartView } from "./components/views/CartView";
+import { PaymentAddressForm } from "./components/views/PaymentAddressForm";
+import { ContactsForm } from "./components/views/ContactsForm";
+import { SuccessOrder } from "./components/views/SuccessOrder";
+
+const galleryElement = ensureElement<HTMLElement>(".gallery");
+const eventsTest = new EventEmitter();
+eventsTest.onAll(({ eventName, data }) => console.log(eventName, data));
+
+// ----------------------- тестовая шапка -----------------------
+
+const headerTest = new Header(
+    ensureElement<HTMLElement>(".header"),
+    eventsTest,
+);
+headerTest.render({ counter: 3 });
+// ----------------------- тестовая карточка -----------------------
+
+// Клон шаблона → компонент → рендер с данными → на страницу.
+// const galleryCard = new GalleryProductCard(
+//     cloneTemplate<HTMLElement>("#card-catalog"),
+// );
+// gallery.replaceChildren(
+//     galleryCard.render({
+//         image: "/5_Dots.svg",
+//         title: "HEX-леденец",
+//         category: "другое",
+//         price: 1400,
+//     }),
+// );
+
+// ----------------------- тестовый каталог -----------------------
+
+// Фейковые данные «для отображения».
+const fakeGalleryCards = [
+    {
+        image: "/5_Dots.svg",
+        title: "+1 час в сутках",
+        category: "софт-скил",
+        price: 750,
+    },
+    {
+        image: "/Shell.svg",
+        title: "HEX-леденец",
+        category: "другое",
+        price: 1450,
+    },
+    {
+        image: "/Asterisk_2.svg",
+        title: "Мамка-таймер",
+        category: "софт-скил",
+        price: null,
+    },
+];
+
+// На каждый набор данных: клон шаблона → компонент → рендер.
+const galleryCards = fakeGalleryCards.map((item) =>
+    new GalleryProductCard(cloneTemplate<HTMLElement>("#card-catalog"), {
+        onClick: () => console.log(`Выбрана карточка: ${item.title}`),
+    }).render(item),
+);
+
+// Каталог живёт в статичной разметке страницы.
+const gallery = new Gallery(galleryElement);
+
+// Отдаём готовые элементы каталогу.
+gallery.render({ catalog: galleryCards });
+
+// ----------------------- тестовое модальное окно -----------------------
+
+// Модалка живёт в статичной разметке страницы.
+const modalTest = new Modal(ensureElement<HTMLElement>("#modal-container"));
+
+// modalTest.open();
+
+// ----------------------- тестовая подробная карточка товара -----------------------
+
+// экземпляр подробной карточки
+const fullProductCardTest = new FullProductCard(
+    cloneTemplate<HTMLElement>("#card-preview"),
+    eventsTest,
+);
+
+// создадим элемент подробной карточки
+const previewCard = fullProductCardTest.render({
+    text: "Откройте эти куки, чтобы узнать, какой фреймворк вы должны изучить дальше.",
+    image: "/Soft_Flower.svg",
+    title: "Фреймворк куки судьбы",
+    category: "дополнительное",
+    price: 2500,
+});
+
+// поместим подробную карточку в модальное окно
+modalTest.render({ content: previewCard });
+
+// ----------------------- тестовые крточки корзины -----------------------
+
+// мок данные для карточек корзины
+const cartProductMockData = [
+    {
+        title: "+1 час в сутках",
+        price: 750,
+    },
+    {
+        title: "HEX-леденец",
+        price: 1450,
+    },
+    {
+        title: "Мамка-таймер",
+        price: null,
+    },
+    {
+        title: "Фреймворк куки судьбы",
+        price: 2500,
+    },
+];
+
+// создадим массив карточек товаров в корзине
+const cartProductCardsTest = cartProductMockData.map((item, index) => {
+    const card = new CartProductCard(
+        cloneTemplate<HTMLElement>("#card-basket"),
+        {
+            onDelete: () => {
+                console.log(`Удаление товара из корзины: ${item.title}`);
+            },
+        },
     );
-}).catch((error) => {
-    console.log("Не удалось загрузить каталог товаров.", error)
-})
+    return card.render({
+        index: index + 1,
+        title: item.title,
+        price: item.price,
+    });
+});
+
+// ----------------------- тестовая корзина -----------------------
+
+// создадим экземпляр корзины
+const cartViewTest = new CartView(
+    cloneTemplate<HTMLElement>("#basket"),
+    eventsTest,
+);
+
+// положим в корзину товары и сохраним это в элементе
+const cartViewTestElement = cartViewTest.render({
+    list: cartProductCardsTest,
+    total: 3000,
+});
+
+// положим элемент корзины в модальное окно
+modalTest.render({ content: cartViewTestElement });
+
+// ----------------------- тестовая форма выбора вида платежа и ввода адреса  -----------------------
+
+const paymentFormTest = new PaymentAddressForm(
+    cloneTemplate<HTMLElement>("#order"),
+    eventsTest,
+);
+
+modalTest.render({
+    content: paymentFormTest.render({
+        valid: false,
+        errors: "Выберите форму оплаты",
+    }),
+});
+
+// ----------------------- тестовая форма ввода контактов  -----------------------
+
+const contactsFormTest = new ContactsForm(
+    cloneTemplate<HTMLElement>("#contacts"),
+    eventsTest,
+);
+
+modalTest.render({
+    content: contactsFormTest.render({ valid: false, errors: "Введите email" }),
+});
+
+// ----------------------- тестовое сообщение об успешно созданном заказе  -----------------------
+
+const successOrderTest = new SuccessOrder(
+    cloneTemplate<HTMLElement>("#success"),
+    eventsTest,
+);
+
+modalTest.render({
+    content: successOrderTest.render({ costDescription: 10000 }),
+});

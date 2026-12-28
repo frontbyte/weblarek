@@ -5,7 +5,7 @@ import { IEvents } from "../base/Events";
 // todo: вывести этот интерфейс из уже существующего интерфейса
 interface ICartViewData {
     list: HTMLElement[];
-    totalElement: number;
+    total: number;
 }
 
 export class CartView extends Component<ICartViewData> {

@@ -4,7 +4,7 @@ import { Component } from "../base/Component";
 // todo: вывести этот интерфейс из уже существующего интерфейса
 export interface ICardData {
     title: string;
-    price: number;
+    price: number | null;
 }
 
 export abstract class Card<T = object> extends Component<ICardData & T> {
@@ -14,8 +14,14 @@ export abstract class Card<T = object> extends Component<ICardData & T> {
     constructor(container: HTMLElement) {
         super(container);
 
-        this.titleElement = ensureElement<HTMLElement>(".card__title", this.container);
-        this.priceElement = ensureElement<HTMLElement>(".card__price", this.container);
+        this.titleElement = ensureElement<HTMLElement>(
+            ".card__title",
+            this.container,
+        );
+        this.priceElement = ensureElement<HTMLElement>(
+            ".card__price",
+            this.container,
+        );
     }
 
     // Сеттеры protected: снаружи компонент обновляется только через render().
@@ -23,7 +29,11 @@ export abstract class Card<T = object> extends Component<ICardData & T> {
         this.titleElement.textContent = value;
     }
 
-    protected set price(value: number) {
-        this.priceElement.textContent = `${value} синапсов`;
+    protected set price(value: number | null) {
+        if (value !== null) {
+            this.priceElement.textContent = `${value} синапсов`;
+        } else {
+            this.priceElement.textContent = "Бесценно";
+        }
     }
 }

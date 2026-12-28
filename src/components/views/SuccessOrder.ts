@@ -32,7 +32,6 @@ export class SuccessOrder extends Component<ISuccessOrderData> {
     }
 
     protected set costDescription(value: number) {
-        // todo: при закрытии окна, нужно очистить эти данные?
         this.costDescriptionElement.textContent = `Списано ${value} синапсов`
     }
 }

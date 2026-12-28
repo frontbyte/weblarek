@@ -1,6 +1,7 @@
 import { Card } from "./Card";
 import { ensureElement } from "../../utils/utils";
 import { categoryMap } from "../../utils/constants";
+import { IEvents } from "../base/Events";
 
 // todo: вывести этот интерфейс из уже существующего интерфейса
 interface IFullProductCardData {
@@ -11,20 +12,16 @@ interface IFullProductCardData {
 
 type TCategoryKey = keyof typeof categoryMap;
 
-interface IFullProductCardActions {
-    onAdd: () => void; // клик по кнопке «В корзину»
-}
-
 export class FullProductCard extends Card<IFullProductCardData> {
-    protected categotyElement: HTMLElement;
+    protected categoryElement: HTMLElement;
     protected textElement: HTMLElement;
     protected addToCartButton: HTMLButtonElement;
     protected imageElement: HTMLImageElement;
 
-    constructor(container: HTMLElement, actions?: IFullProductCardActions) {
+    constructor(container: HTMLElement, protected events: IEvents,) {
         super(container);
 
-        this.categotyElement = ensureElement<HTMLElement>(
+        this.categoryElement = ensureElement<HTMLElement>(
             ".card__category",
             this.container,
         );
@@ -42,15 +39,15 @@ export class FullProductCard extends Card<IFullProductCardData> {
         );
 
         // клик по кнопке «В корзину»
-        if (actions?.onAdd) {
-            this.addToCartButton.addEventListener("click", actions.onAdd);
-        }
+        this.addToCartButton.addEventListener("click", () => {
+        this.events.emit("card:added");
+        });
     }
 
     protected set category(value: string) {
-        this.categotyElement.textContent = value;
+        this.categoryElement.textContent = value;
         for (const key in categoryMap) {
-            this.categotyElement.classList.toggle(
+            this.categoryElement.classList.toggle(
                 categoryMap[key as TCategoryKey],
                 key === value,
             );
