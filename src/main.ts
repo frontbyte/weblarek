@@ -5,154 +5,21 @@ import { apiProducts } from "./utils/data";
 import { ApiProductService } from "./components/ApiProductService";
 import { Api } from "./components/base/Api";
 import { API_URL } from "./utils/constants";
+import { CDN_URL } from "./utils/constants";
 import { IProductsApiResponse } from "./types";
+
+// подключение брокера событий
+import { EventEmitter } from "./components/base/Events";
 
 // подключение моделей
 import { Products } from "./components/models/Products";
 import { Cart } from "./components/models/Cart";
 import { Buyer } from "./components/models/Buyer";
-import { EventEmitter } from "./components/base/Events";
+
 // подключение слоя представления
-
-// создадим тестовый брокер событий
-const eventsTest = new EventEmitter();
-eventsTest.onAll(({ eventName, data }) => console.log(eventName, data));
-
-const products = new Products(eventsTest);
-console.log("Тестируем модель каталога товаров");
-
-//Наполняем католог моковыми данными
-products.setProducts(apiProducts.items);
-// Проверяем наличие данных в каталоге
-console.log("Все товары:", products.getProducts());
-
-// Проверяем доступ на изменение данных в каталоге, через метод getProducts()
-products.getProducts().forEach((product) => {
-    product.price = 0;
-});
-console.log(
-    "Попытались получить доступ к товарам и изменить данные",
-    products.getProducts(),
-);
-
-// Проверяем, что можно получить товар по ID
-console.log("Товар по id:", products.getProduct(apiProducts.items[0].id));
-
-// Устанавливаем товар для подробного изучения
-products.setSelectedProduct(apiProducts.items[1].id);
-
-// Проверяем товар, выбранный для подробного изучения
-console.log("Подробное описание товара:", products.getSelectedProduct());
-
-const cart = new Cart(eventsTest);
-console.log("Тестируем модель корзины товаров");
-
-// Добавим товары в корзину
-cart.addProduct(apiProducts.items[2]);
-cart.addProduct(apiProducts.items[3]);
-cart.addProduct(apiProducts.items[0]);
-
-// Проверяем наличие товаров в корзине
-console.log("Корзина товаров:", cart.getProducts());
-
-// Удалим товар из корзины
-cart.deleteProduct(apiProducts.items[3].id);
-
-// Проверим наличие товара в корзине
-console.log(
-    `Есть ли "${apiProducts.items[3].title}" в корзине:`,
-    cart.isInCart(apiProducts.items[3].id),
-);
-console.log(
-    `Есть ли "${apiProducts.items[0].title}" в корзине:`,
-    cart.isInCart(apiProducts.items[0].id),
-);
-
-// Узнаем количество товаров в корзине
-console.log("Количество товаров в корзине:", cart.getProductsCount());
-
-// Узнаем общую стоимость товаров в корзине
-console.log("Общая стоимость товаров в корзине:", cart.getTotal());
-
-// Очистим корзину
-cart.clear();
-console.log("Очистили корзину");
-
-// Проверим товары в корзине
-console.log("Пустая корзина:", cart.getProductsCount());
-
-// Тестируем модель покупателя
-const buyer = new Buyer(eventsTest);
-console.log("Тестируем модель покупателя");
-
-buyer.setBuyer({
-    payment: "CARD",
-    email: "test@ya.ru",
-    phone: "+79876543210",
-    address: "Russia",
-});
-
-// Проверяем работу валидации при валидных данных покупателя
-console.log(
-    "Валидация покупателя (все поля заполнены):",
-    buyer.validateBuyer(),
-);
-
-// Проверяем данные покупателя
-console.log("Покупатель:", buyer.getBuyer());
-
-// Изменим отдельные поля
-buyer.setBuyer({
-    payment: null,
-    address: "Moscow",
-});
-console.log("Покупатель с обновленными полями:", buyer.getBuyer());
-
-// Очищаем данные покупателя
-buyer.clear();
-
-//Проверяем работу валидации покупателя
-console.log("Валидация покупателя (все поля пустые):", buyer.validateBuyer());
-
-buyer.setBuyer({
-    payment: "CARD",
-    email: "  ",
-    phone: "+79876543210",
-    address: "",
-});
-
-console.log("Валидация покупателя:", buyer.validateBuyer());
-
-//  тестируем работу сервера
-console.log("Тестируем работу сервера");
-
-// создадим экземпляр класса Api
-const api = new Api(API_URL);
-
-const apiProductService = new ApiProductService(api);
-apiProductService
-    .getProducts()
-    .then((res: IProductsApiResponse) => {
-        console.log("Данные полученные с сервера", res.items);
-        products.setProducts(res.items);
-
-        // Выведем каталог товаров сохраненный в модели каталога
-        console.log(
-            "Каталог товаров, полученны со сервера и сохраненный в модели:",
-            products.getProducts(),
-        );
-    })
-    .catch((error) => {
-        console.log("Не удалось загрузить каталог товаров.", error);
-    });
-
-/* =============================================================================== */
-/* ==================== ТЕСТИРОВАНИЕ СЛОЯ ПРЕДСТАВЛЕНИЯ =========================== */
-/* =============================================================================== */
-import { ensureElement, cloneTemplate } from "./utils/utils";
+import { Header } from "./components/views/Header";
 import { GalleryProductCard } from "./components/views/GalleryProductCard";
 import { Gallery } from "./components/views/Gallery";
-import { Header } from "./components/views/Header";
 import { Modal } from "./components/views/Modal";
 import { FullProductCard } from "./components/views/FullProductCard";
 import { CartProductCard } from "./components/views/CartProductCard";
@@ -161,94 +28,292 @@ import { PaymentAddressForm } from "./components/views/PaymentAddressForm";
 import { ContactsForm } from "./components/views/ContactsForm";
 import { SuccessOrder } from "./components/views/SuccessOrder";
 
-const galleryElement = ensureElement<HTMLElement>(".gallery");
+// подключение утилит
+import { ensureElement, cloneTemplate } from "./utils/utils";
 
-// ----------------------- тестовая шапка -----------------------
+/* -------Участники-------------- */
 
-const headerTest = new Header(
-    ensureElement<HTMLElement>(".header"),
-    eventsTest,
-);
-headerTest.render({ counter: 3 });
-// ----------------------- тестовая карточка -----------------------
+// создадим брокер событий один на всё приложение
+const events = new EventEmitter();
+// подпишемся на все события и выведем их в консоль для отладки приложения
+events.onAll(({ eventName, data }) => console.log(eventName, data));
 
-// Клон шаблона → компонент → рендер с данными → на страницу.
-// const galleryCard = new GalleryProductCard(
-//     cloneTemplate<HTMLElement>("#card-catalog"),
-// );
-// gallery.replaceChildren(
-//     galleryCard.render({
-//         image: "/5_Dots.svg",
-//         title: "HEX-леденец",
-//         category: "другое",
-//         price: 1400,
-//     }),
-// );
-
-// ----------------------- тестовый каталог -----------------------
-
-// Фейковые данные «для отображения».
-const fakeGalleryCards = [
-    {
-        image: "/5_Dots.svg",
-        title: "+1 час в сутках",
-        category: "софт-скил",
-        price: 750,
-    },
-    {
-        image: "/Shell.svg",
-        title: "HEX-леденец",
-        category: "другое",
-        price: 1450,
-    },
-    {
-        image: "/Asterisk_2.svg",
-        title: "Мамка-таймер",
-        category: "софт-скил",
-        price: null,
-    },
-];
-
-// На каждый набор данных: клон шаблона → компонент → рендер.
-const galleryCards = fakeGalleryCards.map((item) =>
-    new GalleryProductCard(cloneTemplate<HTMLElement>("#card-catalog"), {
-        onClick: () => console.log(`Выбрана карточка: ${item.title}`),
-    }).render(item),
-);
+// создадим экземпляр модели Products
+const products = new Products(events);
 
 // Каталог живёт в статичной разметке страницы.
-const gallery = new Gallery(galleryElement);
+const gallery = new Gallery(ensureElement<HTMLElement>(".gallery"));
 
-// Отдаём готовые элементы каталогу.
-gallery.render({ catalog: galleryCards });
+// создадим экземпляр класса Api
+const api = new Api(API_URL);
+// запросим с сервера данные о товарах
+const apiProductService = new ApiProductService(api);
+apiProductService
+    .getProducts()
+    .then((res: IProductsApiResponse) => {
+        // console.log("Данные полученные с сервера", res.items);
+        // поместим данные о товарах в модель Products
+        products.setProducts(res.items);
 
-// ----------------------- тестовое модальное окно -----------------------
+        // // Выведем каталог товаров сохраненный в модели каталога
+        // console.log(
+        //     "Каталог товаров, полученны со сервера и сохраненный в модели:",
+        //     products.getProducts(),
+        // );
+    })
+    .catch((error) => {
+        console.log("Не удалось загрузить каталог товаров.", error);
+    });
 
-// Модалка живёт в статичной разметке страницы.
-const modalTest = new Modal(ensureElement<HTMLElement>("#modal-container"));
+// Products изменился → забрать товары у модели и перерисовать карточки.
+events.on("products:changed", () => {
+    const cards = products.getProducts().map((item) => {
+        return new GalleryProductCard(
+            cloneTemplate<HTMLElement>("#card-catalog"),
+            {
+                // Клик по телу карточки: сообщаем факт — какой товар выбрали.
+                onClick: () => events.emit("card:selected", item),
+            },
+        ).render({
+            category: item.category,
+            image: CDN_URL + item.image,
+            title: item.title,
+            price: item.price,
+        });
+    });
 
-// modalTest.open();
-
-// ----------------------- тестовая подробная карточка товара -----------------------
-
-// экземпляр подробной карточки
-const fullProductCardTest = new FullProductCard(
-    cloneTemplate<HTMLElement>("#card-preview"),
-    eventsTest,
-);
-
-// создадим элемент подробной карточки
-const previewCard = fullProductCardTest.render({
-    text: "Откройте эти куки, чтобы узнать, какой фреймворк вы должны изучить дальше.",
-    image: "/Soft_Flower.svg",
-    title: "Фреймворк куки судьбы",
-    category: "дополнительное",
-    price: 2500,
-    isInCart: false
+    // Отдаём готовые элементы каталогу.
+    gallery.render({ catalog: cards });
 });
 
-// поместим подробную карточку в модальное окно
-modalTest.render({ content: previewCard });
+/* ===================== ТЕСТЫ ========================= */
+/* ===================== ТЕСТЫ ========================= */
+/* ===================== ТЕСТЫ ========================= */
+
+// // создадим тестовый брокер событий
+// const eventsTest = new EventEmitter();
+// eventsTest.onAll(({ eventName, data }) => console.log(eventName, data));
+
+// const products = new Products(eventsTest);
+// console.log("Тестируем модель каталога товаров");
+
+// //Наполняем католог моковыми данными
+// products.setProducts(apiProducts.items);
+// // Проверяем наличие данных в каталоге
+// console.log("Все товары:", products.getProducts());
+
+// // Проверяем доступ на изменение данных в каталоге, через метод getProducts()
+// products.getProducts().forEach((product) => {
+//     product.price = 0;
+// });
+// console.log(
+//     "Попытались получить доступ к товарам и изменить данные",
+//     products.getProducts(),
+// );
+
+// // Проверяем, что можно получить товар по ID
+// console.log("Товар по id:", products.getProduct(apiProducts.items[0].id));
+
+// // Устанавливаем товар для подробного изучения
+// products.setSelectedProduct(apiProducts.items[1].id);
+
+// // Проверяем товар, выбранный для подробного изучения
+// console.log("Подробное описание товара:", products.getSelectedProduct());
+
+// const cart = new Cart(eventsTest);
+// console.log("Тестируем модель корзины товаров");
+
+// // Добавим товары в корзину
+// cart.addProduct(apiProducts.items[2]);
+// cart.addProduct(apiProducts.items[3]);
+// cart.addProduct(apiProducts.items[0]);
+
+// // Проверяем наличие товаров в корзине
+// console.log("Корзина товаров:", cart.getProducts());
+
+// // Удалим товар из корзины
+// cart.deleteProduct(apiProducts.items[3].id);
+
+// // Проверим наличие товара в корзине
+// console.log(
+//     `Есть ли "${apiProducts.items[3].title}" в корзине:`,
+//     cart.isInCart(apiProducts.items[3].id),
+// );
+// console.log(
+//     `Есть ли "${apiProducts.items[0].title}" в корзине:`,
+//     cart.isInCart(apiProducts.items[0].id),
+// );
+
+// // Узнаем количество товаров в корзине
+// console.log("Количество товаров в корзине:", cart.getProductsCount());
+
+// // Узнаем общую стоимость товаров в корзине
+// console.log("Общая стоимость товаров в корзине:", cart.getTotal());
+
+// // Очистим корзину
+// cart.clear();
+// console.log("Очистили корзину");
+
+// // Проверим товары в корзине
+// console.log("Пустая корзина:", cart.getProductsCount());
+
+// // Тестируем модель покупателя
+// const buyer = new Buyer(eventsTest);
+// console.log("Тестируем модель покупателя");
+
+// buyer.setBuyer({
+//     payment: "CARD",
+//     email: "test@ya.ru",
+//     phone: "+79876543210",
+//     address: "Russia",
+// });
+
+// // Проверяем работу валидации при валидных данных покупателя
+// console.log(
+//     "Валидация покупателя (все поля заполнены):",
+//     buyer.validateBuyer(),
+// );
+
+// // Проверяем данные покупателя
+// console.log("Покупатель:", buyer.getBuyer());
+
+// // Изменим отдельные поля
+// buyer.setBuyer({
+//     payment: null,
+//     address: "Moscow",
+// });
+// console.log("Покупатель с обновленными полями:", buyer.getBuyer());
+
+// // Очищаем данные покупателя
+// buyer.clear();
+
+// //Проверяем работу валидации покупателя
+// console.log("Валидация покупателя (все поля пустые):", buyer.validateBuyer());
+
+// buyer.setBuyer({
+//     payment: "CARD",
+//     email: "  ",
+//     phone: "+79876543210",
+//     address: "",
+// });
+
+// console.log("Валидация покупателя:", buyer.validateBuyer());
+
+// //  тестируем работу сервера
+// console.log("Тестируем работу сервера");
+
+// // создадим экземпляр класса Api
+// const api = new Api(API_URL);
+
+// const apiProductService = new ApiProductService(api);
+// apiProductService
+//     .getProducts()
+//     .then((res: IProductsApiResponse) => {
+//         console.log("Данные полученные с сервера", res.items);
+//         products.setProducts(res.items);
+
+//         // Выведем каталог товаров сохраненный в модели каталога
+//         console.log(
+//             "Каталог товаров, полученны со сервера и сохраненный в модели:",
+//             products.getProducts(),
+//         );
+//     })
+//     .catch((error) => {
+//         console.log("Не удалось загрузить каталог товаров.", error);
+//     });
+
+// /* =============================================================================== */
+// /* ==================== ТЕСТИРОВАНИЕ СЛОЯ ПРЕДСТАВЛЕНИЯ =========================== */
+// /* =============================================================================== */
+
+// const galleryElement = ensureElement<HTMLElement>(".gallery");
+
+// // ----------------------- тестовая шапка -----------------------
+
+// const headerTest = new Header(
+//     ensureElement<HTMLElement>(".header"),
+//     eventsTest,
+// );
+// headerTest.render({ counter: 3 });
+// // ----------------------- тестовая карточка -----------------------
+
+// // Клон шаблона → компонент → рендер с данными → на страницу.
+// // const galleryCard = new GalleryProductCard(
+// //     cloneTemplate<HTMLElement>("#card-catalog"),
+// // );
+// // gallery.replaceChildren(
+// //     galleryCard.render({
+// //         image: "/5_Dots.svg",
+// //         title: "HEX-леденец",
+// //         category: "другое",
+// //         price: 1400,
+// //     }),
+// // );
+
+// // ----------------------- тестовый каталог -----------------------
+
+// // Фейковые данные «для отображения».
+// const fakeGalleryCards = [
+//     {
+//         image: "/5_Dots.svg",
+//         title: "+1 час в сутках",
+//         category: "софт-скил",
+//         price: 750,
+//     },
+//     {
+//         image: "/Shell.svg",
+//         title: "HEX-леденец",
+//         category: "другое",
+//         price: 1450,
+//     },
+//     {
+//         image: "/Asterisk_2.svg",
+//         title: "Мамка-таймер",
+//         category: "софт-скил",
+//         price: null,
+//     },
+// ];
+
+// // На каждый набор данных: клон шаблона → компонент → рендер.
+// const galleryCards = fakeGalleryCards.map((item) =>
+//     new GalleryProductCard(cloneTemplate<HTMLElement>("#card-catalog"), {
+//         onClick: () => console.log(`Выбрана карточка: ${item.title}`),
+//     }).render(item),
+// );
+
+// // Каталог живёт в статичной разметке страницы.
+// const gallery = new Gallery(galleryElement);
+
+// // Отдаём готовые элементы каталогу.
+// gallery.render({ catalog: galleryCards });
+
+// // ----------------------- тестовое модальное окно -----------------------
+
+// // Модалка живёт в статичной разметке страницы.
+// const modalTest = new Modal(ensureElement<HTMLElement>("#modal-container"));
+
+// // modalTest.open();
+
+// // ----------------------- тестовая подробная карточка товара -----------------------
+
+// // экземпляр подробной карточки
+// const fullProductCardTest = new FullProductCard(
+//     cloneTemplate<HTMLElement>("#card-preview"),
+//     eventsTest,
+// );
+
+// // создадим элемент подробной карточки
+// const previewCard = fullProductCardTest.render({
+//     text: "Откройте эти куки, чтобы узнать, какой фреймворк вы должны изучить дальше.",
+//     image: "/Soft_Flower.svg",
+//     title: "Фреймворк куки судьбы",
+//     category: "дополнительное",
+//     price: 2500,
+//     isInCart: false
+// });
+
+// // поместим подробную карточку в модальное окно
+// modalTest.render({ content: previewCard });
 
 // // ----------------------- тестовые карточки корзины -----------------------
 
