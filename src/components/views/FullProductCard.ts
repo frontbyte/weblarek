@@ -44,7 +44,7 @@ export class FullProductCard extends Card<IFullProductCardData> {
 
         // клик по кнопке «В корзину»
         this.addToCartButton.addEventListener("click", () => {
-            this.events.emit("card:added");
+            this.events.emit("card:submitted");
         });
     }
 
@@ -65,8 +65,12 @@ export class FullProductCard extends Card<IFullProductCardData> {
         super.setImage(this.imageElement, source, this.title);
     }
 
-    // кнопка не активна если товар уже в корзине
+    // в зависимости от того находится ли товар в корзине, его можно либо добавить, либо удалить из корзины
     protected set isInCart(value: boolean) {
-        this.addToCartButton.disabled = value;
+        if(value) {
+            this.addToCartButton.textContent = "Удалить из корзины";
+        } else {
+            this.addToCartButton.textContent = "Купить";
+        }
     }
 }
