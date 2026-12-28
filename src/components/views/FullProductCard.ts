@@ -67,6 +67,6 @@ export class FullProductCard extends Card<IFullProductCardData> {
 
     // кнопка не активна если товар уже в корзине
     protected set isInCart(value: boolean) {
-        this.addToCartButton.disabled = !value;
+        this.addToCartButton.disabled = value;
     }
 }

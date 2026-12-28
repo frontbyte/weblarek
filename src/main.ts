@@ -242,99 +242,100 @@ const previewCard = fullProductCardTest.render({
     title: "Фреймворк куки судьбы",
     category: "дополнительное",
     price: 2500,
+    isInCart: false
 });
 
 // поместим подробную карточку в модальное окно
 modalTest.render({ content: previewCard });
 
-// ----------------------- тестовые крточки корзины -----------------------
+// // ----------------------- тестовые карточки корзины -----------------------
 
-// мок данные для карточек корзины
-const cartProductMockData = [
-    {
-        title: "+1 час в сутках",
-        price: 750,
-    },
-    {
-        title: "HEX-леденец",
-        price: 1450,
-    },
-    {
-        title: "Мамка-таймер",
-        price: null,
-    },
-    {
-        title: "Фреймворк куки судьбы",
-        price: 2500,
-    },
-];
+// // мок данные для карточек корзины
+// const cartProductMockData = [
+//     {
+//         title: "+1 час в сутках",
+//         price: 750,
+//     },
+//     {
+//         title: "HEX-леденец",
+//         price: 1450,
+//     },
+//     {
+//         title: "Мамка-таймер",
+//         price: null,
+//     },
+//     {
+//         title: "Фреймворк куки судьбы",
+//         price: 2500,
+//     },
+// ];
 
-// создадим массив карточек товаров в корзине
-const cartProductCardsTest = cartProductMockData.map((item, index) => {
-    const card = new CartProductCard(
-        cloneTemplate<HTMLElement>("#card-basket"),
-        {
-            onDelete: () => {
-                console.log(`Удаление товара из корзины: ${item.title}`);
-            },
-        },
-    );
-    return card.render({
-        index: index + 1,
-        title: item.title,
-        price: item.price,
-    });
-});
+// // создадим массив карточек товаров в корзине
+// const cartProductCardsTest = cartProductMockData.map((item, index) => {
+//     const card = new CartProductCard(
+//         cloneTemplate<HTMLElement>("#card-basket"),
+//         {
+//             onDelete: () => {
+//                 console.log(`Удаление товара из корзины: ${item.title}`);
+//             },
+//         },
+//     );
+//     return card.render({
+//         index: index + 1,
+//         title: item.title,
+//         price: item.price,
+//     });
+// });
 
-// ----------------------- тестовая корзина -----------------------
+// // ----------------------- тестовая корзина -----------------------
 
-// создадим экземпляр корзины
-const cartViewTest = new CartView(
-    cloneTemplate<HTMLElement>("#basket"),
-    eventsTest,
-);
+// // создадим экземпляр корзины
+// const cartViewTest = new CartView(
+//     cloneTemplate<HTMLElement>("#basket"),
+//     eventsTest,
+// );
 
-// положим в корзину товары и сохраним это в элементе
-const cartViewTestElement = cartViewTest.render({
-    list: cartProductCardsTest,
-    total: 3000,
-});
+// // положим в корзину товары и сохраним это в элементе
+// const cartViewTestElement = cartViewTest.render({
+//     list: cartProductCardsTest,
+//     total: 3000,
+// });
 
-// положим элемент корзины в модальное окно
-modalTest.render({ content: cartViewTestElement });
+// // положим элемент корзины в модальное окно
+// modalTest.render({ content: cartViewTestElement });
 
-// ----------------------- тестовая форма выбора вида платежа и ввода адреса  -----------------------
+// // ----------------------- тестовая форма выбора вида платежа и ввода адреса  -----------------------
 
-const paymentFormTest = new PaymentAddressForm(
-    cloneTemplate<HTMLElement>("#order"),
-    eventsTest,
-);
+// const paymentFormTest = new PaymentAddressForm(
+//     cloneTemplate<HTMLElement>("#order"),
+//     eventsTest,
+// );
 
-modalTest.render({
-    content: paymentFormTest.render({
-        valid: false,
-        errors: "Выберите форму оплаты",
-    }),
-});
+// modalTest.render({
+//     content: paymentFormTest.render({
+//         valid: false,
+//         errors: "Выберите форму оплаты",
+//     }),
+// });
 
-// ----------------------- тестовая форма ввода контактов  -----------------------
+// // ----------------------- тестовая форма ввода контактов  -----------------------
 
-const contactsFormTest = new ContactsForm(
-    cloneTemplate<HTMLElement>("#contacts"),
-    eventsTest,
-);
+// const contactsFormTest = new ContactsForm(
+//     cloneTemplate<HTMLElement>("#contacts"),
+//     eventsTest,
+// );
 
-modalTest.render({
-    content: contactsFormTest.render({ valid: false, errors: "Введите email" }),
-});
+// modalTest.render({
+//     content: contactsFormTest.render({ valid: false, errors: "Введите email" }),
+// });
 
-// ----------------------- тестовое сообщение об успешно созданном заказе  -----------------------
+// // ----------------------- тестовое сообщение об успешно созданном заказе  -----------------------
 
-const successOrderTest = new SuccessOrder(
-    cloneTemplate<HTMLElement>("#success"),
-    eventsTest,
-);
+// const successOrderTest = new SuccessOrder(
+//     cloneTemplate<HTMLElement>("#success"),
+//     eventsTest,
+// );
 
-modalTest.render({
-    content: successOrderTest.render({ costDescription: 10000 }),
-});
+// modalTest.render({
+//     content: successOrderTest.render({ costDescription: 10000 }),
+// });
