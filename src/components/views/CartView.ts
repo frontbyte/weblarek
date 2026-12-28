@@ -38,10 +38,16 @@ export class CartView extends Component<ICartViewData> {
     }
 
     protected set list(items: HTMLElement[]) {
-        this.listElement.replaceChildren(...items)
+        this.listElement.replaceChildren(...items);
     }
 
+    // Общая стоимость корзины. Если в корзине нет товаров, кнопка "Оформить" заблокирована
     protected set total(value: number) {
-        this.totalElement.textContent = `${value} синапсов`
+        this.totalElement.textContent = `${value} синапсов`;
+        if (value === 0) {
+            this.placeOrderButton.disabled = true;
+        } else {
+            this.placeOrderButton.disabled = false;
+        }
     }
 }
