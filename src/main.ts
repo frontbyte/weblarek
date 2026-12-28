@@ -44,7 +44,7 @@ products.setSelectedProduct(apiProducts.items[1].id);
 // Проверяем товар, выбранный для подробного изучения
 console.log("Подробное описание товара:", products.getSelectedProduct());
 
-const cart = new Cart();
+const cart = new Cart(eventsTest);
 console.log("Тестируем модель корзины товаров");
 
 // Добавим товары в корзину
@@ -81,6 +81,7 @@ console.log("Очистили корзину");
 // Проверим товары в корзине
 console.log("Пустая корзина:", cart.getProductsCount());
 
+// Тестируем модель покупателя
 const buyer = new Buyer(eventsTest);
 console.log("Тестируем модель покупателя");
 

@@ -1,8 +1,11 @@
 import { IProduct } from "../../types";
 import { cloneItems } from "../../utils/arrayUtils";
+import { IEvents } from "../base/Events";
 
 export class Cart {
     protected products: IProduct[] = [];
+
+    constructor(protected events: IEvents) {}
 
     getProducts(): IProduct[] {
         return cloneItems(this.products);
@@ -10,6 +13,7 @@ export class Cart {
 
     addProduct(product: IProduct) {
         this.products.push({ ...product });
+        this.events.emit("cart:changed");
     }
 
     deleteProduct(id: string) {
@@ -18,11 +22,13 @@ export class Cart {
         );
         if (indexToDelete >= 0) {
             this.products.splice(indexToDelete, 1);
+            this.events.emit("cart:changed");
         }
     }
 
     clear() {
         this.products = [];
+        this.events.emit("cart:changed");
     }
 
     getProductsCount(): number {
