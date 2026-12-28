@@ -1,10 +1,13 @@
 import { TPayment, IBuyer, TInvalidBuyer } from "../../types";
+import { IEvents } from "../base/Events";
 
 export class Buyer {
     protected payment: TPayment | null = null;
     protected email: string | null = null;
     protected phone: string | null = null;
     protected address: string | null = null;
+
+    constructor(protected events: IEvents) {}
 
     validateBuyer(): TInvalidBuyer {
         const result: TInvalidBuyer = {};
@@ -37,6 +40,7 @@ export class Buyer {
         if (buyer.address !== undefined) {
             this.address = buyer.address;
         }
+        this.events.emit("buyer:changed");
     }
 
     getBuyer(): IBuyer {
@@ -53,5 +57,6 @@ export class Buyer {
         this.email = null;
         this.phone = null;
         this.address = null;
+        this.events.emit("buyer:changed");
     }
 }

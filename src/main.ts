@@ -11,8 +11,12 @@ import { IProductsApiResponse } from "./types";
 import { Products } from "./components/models/Products";
 import { Cart } from "./components/models/Cart";
 import { Buyer } from "./components/models/Buyer";
-
+import { EventEmitter } from "./components/base/Events";
 // подключение слоя представления
+
+// создадим тестовый брокер событий
+const eventsTest = new EventEmitter();
+eventsTest.onAll(({ eventName, data }) => console.log(eventName, data));
 
 const products = new Products();
 console.log("Тестируем модель каталога товаров");
@@ -77,7 +81,7 @@ console.log("Очистили корзину");
 // Проверим товары в корзине
 console.log("Пустая корзина:", cart.getProductsCount());
 
-const buyer = new Buyer();
+const buyer = new Buyer(eventsTest);
 console.log("Тестируем модель покупателя");
 
 buyer.setBuyer({
@@ -148,7 +152,6 @@ import { ensureElement, cloneTemplate } from "./utils/utils";
 import { GalleryProductCard } from "./components/views/GalleryProductCard";
 import { Gallery } from "./components/views/Gallery";
 import { Header } from "./components/views/Header";
-import { EventEmitter } from "./components/base/Events";
 import { Modal } from "./components/views/Modal";
 import { FullProductCard } from "./components/views/FullProductCard";
 import { CartProductCard } from "./components/views/CartProductCard";
@@ -158,8 +161,6 @@ import { ContactsForm } from "./components/views/ContactsForm";
 import { SuccessOrder } from "./components/views/SuccessOrder";
 
 const galleryElement = ensureElement<HTMLElement>(".gallery");
-const eventsTest = new EventEmitter();
-eventsTest.onAll(({ eventName, data }) => console.log(eventName, data));
 
 // ----------------------- тестовая шапка -----------------------
 
