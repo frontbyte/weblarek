@@ -60,8 +60,18 @@ const fullProductCard = new FullProductCard(
     events,
 );
 
-// Корзину создаём один раз — статичный компонент.
+// Корзину создаём один раз из шаблона — статичный компонент.
 const cartView = new CartView(cloneTemplate<HTMLElement>("#basket"), events);
+
+// Формы создаём один раз из шаблона — статичный компонент.
+const paymentAddressForm = new PaymentAddressForm(
+    cloneTemplate<HTMLFormElement>("#order"),
+    events,
+);
+const contactsForm = new ContactsForm(
+    cloneTemplate<HTMLFormElement>("#contacts"),
+    events,
+);
 
 // создадим экземпляр класса Api
 const api = new Api(API_URL);
@@ -171,22 +181,31 @@ events.on("cart:opened", () => {
             // клик по кнопке удалить товар из корзины
             onDelete: () => events.emit("cart:deleted", item),
         }).render({
-            index: index,
+            index: index + 1,
             title: item.title,
-            price: item.price
+            price: item.price,
         });
     });
     modal.render({
         content: cartView.render({
             list: cartProductElements,
             total: cart.getTotal(),
-        })
-    })
+        }),
+    });
 });
 
+// событие на клик по кнопке удалить товар из корзины - удаляем товар из корзины
 events.on("cart:deleted", (item: IProduct) => {
-    cart.deleteProduct(item.id)
-})
+    cart.deleteProduct(item.id);
+});
+
+// cart:bought - клик по кнопке "оформить" в корзине. Инициация оформления заказа,
+// вызов формы с выбором вида оплаты и адресом.
+events.on("cart:bought", () => {
+    modal.render({
+        content: paymentAddressForm.render(),
+    });
+});
 
 /* ===================== ТЕСТЫ ========================= */
 /* ===================== ТЕСТЫ ========================= */
