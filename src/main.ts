@@ -6,7 +6,7 @@ import { ApiProductService } from "./components/ApiProductService";
 import { Api } from "./components/base/Api";
 import { API_URL } from "./utils/constants";
 import { CDN_URL } from "./utils/constants";
-import { IProductsApiResponse } from "./types";
+import { IProductsApiResponse, TPayment } from "./types";
 
 // подключение брокера событий
 import { EventEmitter } from "./components/base/Events";
@@ -44,6 +44,9 @@ const products = new Products(events);
 
 // создадим экземпляр модели корзины
 const cart = new Cart(events);
+
+// создадим экземпляр модели корзины
+const buyer = new Buyer(events);
 
 // Шапка сайта живёт в статичной разметке страницы.
 const header = new Header(ensureElement<HTMLElement>(".header"), events);
@@ -199,13 +202,40 @@ events.on("cart:deleted", (item: IProduct) => {
     cart.deleteProduct(item.id);
 });
 
-// cart:bought - клик по кнопке "оформить" в корзине. Инициация оформления заказа,
+// клик по кнопке "оформить" в корзине. Инициация оформления заказа,
 // вызов формы с выбором вида оплаты и адресом.
 events.on("cart:bought", () => {
     modal.render({
         content: paymentAddressForm.render(),
     });
 });
+
+// При вводе в форму данных. Прочитать данные и записать в модель.
+events.on(
+    "form:changed",
+    (data: {
+        field: "payment" | "address" | "email" | "phone";
+        value: string;
+    }) => {
+        switch (data.field) {
+            case "payment":
+                buyer.setBuyer({ payment: data.value as TPayment });
+                break;
+            case "address":
+                buyer.setBuyer({ address: data.value });
+                break;
+            case "email":
+                buyer.setBuyer({ email: data.value });
+                break;
+            case "phone":
+                buyer.setBuyer({ phone: data.value });
+                break;
+        }
+        console.log(buyer.getBuyer())
+    },
+);
+
+
 
 /* ===================== ТЕСТЫ ========================= */
 /* ===================== ТЕСТЫ ========================= */
