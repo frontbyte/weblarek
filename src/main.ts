@@ -76,6 +76,12 @@ const contactsForm = new ContactsForm(
     events,
 );
 
+// Сообщение об успешном заказе создаём один раз из шаблона — статичный компонент.
+const successOrder = new SuccessOrder(
+    cloneTemplate<HTMLElement>("#success"),
+    events,
+);
+
 // создадим экземпляр класса Api
 const api = new Api(API_URL);
 // запросим с сервера данные о товарах
@@ -210,6 +216,22 @@ events.on("cart:bought", () => {
     });
 });
 
+// payment:submitted - клик по кнопке далее на форме с выбором вида оплаты и адресом.
+// Переход к форме с контактами.
+events.on("payment:submitted", () => {
+    modal.render({
+        content: contactsForm.render(),
+    });
+});
+
+// contacts:submitted - клик по кнопке оплатить на форме "контакты".
+// Вывод модального окна с информацией об успешном заказе.
+events.on("contacts:submitted", () => {
+    modal.render({
+        content: successOrder.render({costDescription: cart.getTotal()}),
+    });
+});
+
 // При вводе в форму данных. Прочитать данные и записать в модель.
 events.on(
     "form:changed",
@@ -231,11 +253,9 @@ events.on(
                 buyer.setBuyer({ phone: data.value });
                 break;
         }
-        console.log(buyer.getBuyer())
+        console.log(buyer.getBuyer());
     },
 );
-
-
 
 /* ===================== ТЕСТЫ ========================= */
 /* ===================== ТЕСТЫ ========================= */
