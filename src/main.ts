@@ -66,10 +66,12 @@ apiProductService
     .then((res: IProductsApiResponse) => {
         // console.log("Данные полученные с сервера", res.items);
         // поместим данные о товарах в модель Products
-        products.setProducts(res.items.map((item) => {
-            // сразу перезапишем краткие ссылки на источник изображения на полные
-            return Object.assign(item, {image: CDN_URL + item.image})
-        }));
+        products.setProducts(
+            res.items.map((item) => {
+                // сразу перезапишем краткие ссылки на источник изображения на полные
+                return Object.assign(item, { image: CDN_URL + item.image });
+            }),
+        );
 
         // // Выведем каталог товаров сохраненный в модели каталога
         // console.log(
@@ -125,6 +127,35 @@ events.on("products:selected", () => {
         });
     }
 });
+
+// клик по кнопке "Купит"/"Удалить из корзины" на карточке с подробной информацией о товаре.
+// Добавить/удалить товар из корзины, который был выбран для просмотра подробного описания.
+// и перерисовать карточку с подробным описаием товара
+events.on("card:submitted", () => {
+    const selectedProduct = products.getSelectedProduct();
+    if (selectedProduct) {
+        if (!cart.isInCart(selectedProduct.id)) {
+            cart.addProduct(selectedProduct);
+            console.log(
+                "Товары в корзине после добавления:",
+                cart.getProducts(),
+            );
+        } else {
+            cart.deleteProduct(selectedProduct.id);
+            console.log("Товары в корзине после удаления:", cart.getProducts());
+        }
+        fullProductCard.render({
+            title: selectedProduct.title,
+            price: selectedProduct.price,
+            category: selectedProduct.category,
+            text: selectedProduct.description,
+            image: selectedProduct.image,
+            isInCart: cart.isInCart(selectedProduct.id),
+        });
+    }
+});
+
+
 
 /* ===================== ТЕСТЫ ========================= */
 /* ===================== ТЕСТЫ ========================= */
