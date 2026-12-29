@@ -45,6 +45,9 @@ const products = new Products(events);
 // создадим экземпляр модели корзины
 const cart = new Cart(events);
 
+// Шапка сайта живёт в статичной разметке страницы.
+const header = new Header(ensureElement<HTMLElement>(".header"), events);
+
 // Каталог живёт в статичной разметке страницы.
 const gallery = new Gallery(ensureElement<HTMLElement>(".gallery"));
 
@@ -56,6 +59,9 @@ const fullProductCard = new FullProductCard(
     cloneTemplate<HTMLElement>("#card-preview"),
     events,
 );
+
+// Корзину создаём один раз — статичный компонент.
+const cartView = new CartView(cloneTemplate<HTMLElement>("#basket"), events);
 
 // создадим экземпляр класса Api
 const api = new Api(API_URL);
@@ -155,7 +161,28 @@ events.on("card:submitted", () => {
     }
 });
 
-
+// клик по значку корзины. Открытие корзины.
+events.on("cart:opened", () => {
+    // товары в корзине
+    const cartProducts = cart.getProducts();
+    // коллекция DOM-элементов из товаров в корзине
+    const cartProductElements = cartProducts.map((item, index) => {
+        return new CartProductCard(cloneTemplate<HTMLElement>("#card-basket"), {
+            // клик по кнопке удалить товар из корзины
+            onDelete: () => events.emit("cart:deleted", item),
+        }).render({
+            index: index,
+            title: item.title,
+            price: item.price
+        });
+    });
+    modal.render({
+        content: cartView.render({
+            list: cartProductElements,
+            total: cart.getTotal(),
+        })
+    })
+});
 
 /* ===================== ТЕСТЫ ========================= */
 /* ===================== ТЕСТЫ ========================= */
