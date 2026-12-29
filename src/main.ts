@@ -216,7 +216,33 @@ events.on("cart:bought", () => {
     });
 });
 
-// payment:submitted - клик по кнопке далее на форме с выбором вида оплаты и адресом.
+// данные модели Cart изменились.
+events.on("cart:changed", () => {
+    // изменить счетчик в шапке
+    header.render({ counter: cart.getProductsCount() });
+
+    // товары в корзине
+    const cartProducts = cart.getProducts();
+    // коллекция DOM-элементов из товаров в корзине
+    const cartProductElements = cartProducts.map((item, index) => {
+        return new CartProductCard(cloneTemplate<HTMLElement>("#card-basket"), {
+            // клик по кнопке удалить товар из корзины
+            onDelete: () => events.emit("cart:deleted", item),
+        }).render({
+            index: index + 1,
+            title: item.title,
+            price: item.price,
+        });
+    });
+
+    // изменить отображение корзины в модальном окне
+    cartView.render({
+        list: cartProductElements,
+        total: cart.getTotal(),
+    });
+});
+
+// клик по кнопке далее на форме с выбором вида оплаты и адресом.
 // Переход к форме с контактами.
 events.on("payment:submitted", () => {
     modal.render({
@@ -224,11 +250,11 @@ events.on("payment:submitted", () => {
     });
 });
 
-// contacts:submitted - клик по кнопке оплатить на форме "контакты".
+// клик по кнопке оплатить на форме "контакты".
 // Вывод модального окна с информацией об успешном заказе.
 events.on("contacts:submitted", () => {
     modal.render({
-        content: successOrder.render({costDescription: cart.getTotal()}),
+        content: successOrder.render({ costDescription: cart.getTotal() }),
     });
 });
 
@@ -256,6 +282,8 @@ events.on(
         console.log(buyer.getBuyer());
     },
 );
+
+
 
 /* ===================== ТЕСТЫ ========================= */
 /* ===================== ТЕСТЫ ========================= */
