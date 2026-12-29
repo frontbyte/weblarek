@@ -73,4 +73,15 @@ export class FullProductCard extends Card<IFullProductCardData> {
             this.addToCartButton.textContent = "Купить";
         }
     }
+
+    // переопределим сеттер, так как кнопка добавления товара в корзу должны быть не активной, если цена = null
+    protected set price(value: number | null) {
+        if (value !== null) {
+            this.priceElement.textContent = `${value} синапсов`;
+            this.addToCartButton.disabled = false;
+        } else {
+            this.priceElement.textContent = "Недоступно";
+            this.addToCartButton.disabled = true;
+        }
+    }
 }
