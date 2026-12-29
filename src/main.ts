@@ -13,6 +13,7 @@ import { EventEmitter } from "./components/base/Events";
 
 // подключение моделей
 import { Products } from "./components/models/Products";
+import { IProduct } from "./types";
 import { Cart } from "./components/models/Cart";
 import { Buyer } from "./components/models/Buyer";
 
@@ -38,11 +39,23 @@ const events = new EventEmitter();
 // подпишемся на все события и выведем их в консоль для отладки приложения
 events.onAll(({ eventName, data }) => console.log(eventName, data));
 
-// создадим экземпляр модели Products
+// создадим экземпляр модели каталога
 const products = new Products(events);
+
+// создадим экземпляр модели корзины
+const cart = new Cart(events);
 
 // Каталог живёт в статичной разметке страницы.
 const gallery = new Gallery(ensureElement<HTMLElement>(".gallery"));
+
+// модальное окно находится в статичной разметке
+const modal = new Modal(ensureElement<HTMLElement>("#modal-container"));
+
+// Подробную карточку создаём один раз — статичный компонент.
+const fullProductCard = new FullProductCard(
+    cloneTemplate<HTMLElement>("#card-preview"),
+    events,
+);
 
 // создадим экземпляр класса Api
 const api = new Api(API_URL);
@@ -53,7 +66,10 @@ apiProductService
     .then((res: IProductsApiResponse) => {
         // console.log("Данные полученные с сервера", res.items);
         // поместим данные о товарах в модель Products
-        products.setProducts(res.items);
+        products.setProducts(res.items.map((item) => {
+            // сразу перезапишем краткие ссылки на источник изображения на полные
+            return Object.assign(item, {image: CDN_URL + item.image})
+        }));
 
         // // Выведем каталог товаров сохраненный в модели каталога
         // console.log(
@@ -64,6 +80,8 @@ apiProductService
     .catch((error) => {
         console.log("Не удалось загрузить каталог товаров.", error);
     });
+
+/* --------Презентер---------------- */
 
 // Products изменился → забрать товары у модели и перерисовать карточки.
 events.on("products:changed", () => {
@@ -76,7 +94,7 @@ events.on("products:changed", () => {
             },
         ).render({
             category: item.category,
-            image: CDN_URL + item.image,
+            image: item.image,
             title: item.title,
             price: item.price,
         });
@@ -84,6 +102,28 @@ events.on("products:changed", () => {
 
     // Отдаём готовые элементы каталогу.
     gallery.render({ catalog: cards });
+});
+
+// Выбрали товар - запомнить в модели выбранный товар.
+events.on("card:selected", (item: IProduct) => {
+    products.setSelectedProduct(item.id);
+});
+
+// Изменился товар для подробного просмотра - открыть модальное окно для просмотра товара.
+events.on("products:selected", () => {
+    const selectedProduct = products.getSelectedProduct();
+    if (selectedProduct) {
+        modal.render({
+            content: fullProductCard.render({
+                title: selectedProduct.title,
+                price: selectedProduct.price,
+                category: selectedProduct.category,
+                text: selectedProduct.description,
+                image: selectedProduct.image,
+                isInCart: cart.isInCart(selectedProduct.id),
+            }),
+        });
+    }
 });
 
 /* ===================== ТЕСТЫ ========================= */
