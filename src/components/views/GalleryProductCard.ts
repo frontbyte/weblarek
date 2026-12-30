@@ -45,6 +45,5 @@ export class GalleryProductCard extends Card<TGalleryProductCardData> {
 
     protected set image(source: string) {
         super.setImage(this.imageElement, source, this.titleElement.textContent);
-        console.log("this.title", this.title)
     }
 }
