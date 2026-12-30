@@ -283,7 +283,41 @@ events.on(
     },
 );
 
+// данные модели Buyer изменились. Перерисовать форму из актуальных данных модели.
+events.on("buyer:changed", () => {
+    const state = buyer.getBuyer();
+    const errors = buyer.validateBuyer();
+    // Ошибки показываем, только когда пользователь начал заполнять документ.
+    // Используется 2 флага, сигнализирующие, что соответствующую форму начали заполнять
+    const touchedPaymentAddress =
+        state.payment !== null || state.address !== "";
 
+    const touchedContacts = state.email !== null || state.phone !== null;
+    console.log("touchedContacts:", touchedContacts, "state.email:", state.email, "state.phone:", state.phone)
+    if (state.payment) {
+        paymentAddressForm.render({ payment: state.payment });
+    }
+    if (state.address) {
+        paymentAddressForm.render({ address: state.address });
+    }
+    paymentAddressForm.render({
+        valid: !errors.payment && !errors.address,
+        errors: touchedPaymentAddress
+        ? `${errors.payment ?? ""} ${errors.address ?? ""}`
+        : "",
+    });
+
+    if (state.email) {
+        contactsForm.render({ email: state.email });
+    }
+    if (state.phone) {
+        contactsForm.render({ phone: state.phone });
+    }
+    contactsForm.render({
+        valid: !errors.email && !errors.phone,
+        errors: touchedContacts ? `${errors.email ?? ""} ${errors.phone ?? ""}` : "",
+    });
+});
 
 /* ===================== ТЕСТЫ ========================= */
 /* ===================== ТЕСТЫ ========================= */
