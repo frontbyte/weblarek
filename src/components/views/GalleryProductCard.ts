@@ -4,8 +4,6 @@ import { categoryMap } from "../../utils/constants";
 import { IProduct } from "../../types";
 
 type TGalleryProductCardData = Pick<IProduct, "category" | "image">
-
-
 type TCategoryKey = keyof typeof categoryMap;
 
 interface IGalleryProductCardActions {

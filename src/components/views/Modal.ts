@@ -1,7 +1,6 @@
 import { Component } from "../base/Component";
 import { ensureElement } from "../../utils/utils";
 
-// todo: вывести этот интерфейс из уже существующего интерфейса
 interface IModalData {
     content: HTMLElement;
 }
