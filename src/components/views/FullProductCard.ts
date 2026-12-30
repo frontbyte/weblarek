@@ -3,11 +3,10 @@ import { ensureElement } from "../../utils/utils";
 import { categoryMap } from "../../utils/constants";
 import { IEvents } from "../base/Events";
 
-// todo: вывести этот интерфейс из уже существующего интерфейса
 interface IFullProductCardData {
     category: string;
-    text: string;
     image: string;
+    text: string;
     isInCart: boolean;
 }
 
