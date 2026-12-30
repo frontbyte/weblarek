@@ -1,13 +1,10 @@
 import { ensureElement } from "../../utils/utils";
 import { Component } from "../base/Component";
+import { IProduct } from "../../types";
 
-// todo: вывести этот интерфейс из уже существующего интерфейса
-export interface ICardData {
-    title: string;
-    price: number | null;
-}
+export type TCardData = Pick<IProduct, "title" | "price">
 
-export abstract class Card<T = object> extends Component<ICardData & T> {
+export abstract class Card<T = object> extends Component<TCardData & T> {
     protected titleElement: HTMLElement;
     protected priceElement: HTMLElement;
 
