@@ -1,6 +1,5 @@
 import { Component } from "../base/Component";
 
-// todo: вывести этот интерфейс из уже существующего интерфейса
 interface IGalleryData {
     catalog: HTMLElement[];
 }

@@ -1,12 +1,10 @@
 import { Card } from "./Card";
 import { ensureElement } from "../../utils/utils";
 import { categoryMap } from "../../utils/constants";
+import { IProduct } from "../../types";
 
-// todo: вывести этот интерфейс из уже существующего интерфейса
-interface IGalleryProductCardData {
-    category: string;
-    image: string;
-}
+type TGalleryProductCardData = Pick<IProduct, "category" | "image">
+
 
 type TCategoryKey = keyof typeof categoryMap;
 
@@ -14,7 +12,7 @@ interface IGalleryProductCardActions {
     onClick: () => void; // клик по карточке
 }
 
-export class GalleryProductCard extends Card<IGalleryProductCardData> {
+export class GalleryProductCard extends Card<TGalleryProductCardData> {
     protected categotyElement: HTMLElement;
     protected imageElement: HTMLImageElement;
 
