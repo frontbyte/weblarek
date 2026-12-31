@@ -130,6 +130,20 @@ events.on("card:selected", (item: IProduct) => {
 events.on("products:selected", () => {
     const selectedProduct = products.getSelectedProduct();
     if (selectedProduct) {
+        // запомним в константе, наличие товара в корзине
+        const isInCart = cart.isInCart(selectedProduct.id);
+
+        // если цена null, то добавить товар в корзину нельзя, кнопка не доступна
+        const buttonDisabled = !selectedProduct.price;
+
+        let buttonText: string;
+        // Отображение и действие кнопки меняется в зависимости от доступности кнопки и от наличия товара в корзине.
+        // Если не в корзине - текст кнопки "Купить", иначе Удалить из корзины"
+        if (buttonDisabled) {
+            buttonText = "Недоступно";
+        } else {
+            buttonText = isInCart ? "Удалить из корзины" : "Купить";
+        }
         modal.render({
             content: fullProductCard.render({
                 title: selectedProduct.title,
@@ -137,7 +151,8 @@ events.on("products:selected", () => {
                 category: selectedProduct.category,
                 text: selectedProduct.description,
                 image: selectedProduct.image,
-                isInCart: cart.isInCart(selectedProduct.id),
+                buttonText: buttonText,
+                buttonDisabled: buttonDisabled,
             }),
         });
     }
@@ -149,20 +164,38 @@ events.on("products:selected", () => {
 events.on("card:submitted", () => {
     const selectedProduct = products.getSelectedProduct();
     if (selectedProduct) {
-        if (!cart.isInCart(selectedProduct.id)) {
+        // запомним в константе, наличие товара в корзине
+        const isInCart = cart.isInCart(selectedProduct.id);
+
+        // если цена null, то добавить товар в корзину нельзя, кнопка не доступна
+        const buttonDisabled = !selectedProduct.price;
+
+        let buttonText: string;
+        // Отображение и действие кнопки меняется в зависимости от наличия товара в корзине.
+        // Если не в корзине - кнопка добавляет товар в нее, иначе удаляет
+        if (!isInCart) {
             cart.addProduct(selectedProduct);
+            buttonText = "Купить";
         } else {
             cart.deleteProduct(selectedProduct.id);
+            buttonText = "Удалить из корзины";
         }
+
+        if (buttonDisabled) {
+            buttonText = "Недоступно";
+        }
+
         fullProductCard.render({
             title: selectedProduct.title,
             price: selectedProduct.price,
             category: selectedProduct.category,
             text: selectedProduct.description,
             image: selectedProduct.image,
-            isInCart: cart.isInCart(selectedProduct.id),
+            buttonText: buttonText,
+            buttonDisabled: buttonDisabled,
         });
     }
+    modal.close();
 });
 
 // клик по значку корзины. Открытие корзины.

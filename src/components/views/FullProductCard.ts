@@ -7,7 +7,8 @@ interface IFullProductCardData {
     category: string;
     image: string;
     text: string;
-    isInCart: boolean;
+    buttonText: string;
+    buttonDisabled: boolean;
 }
 
 type TCategoryKey = keyof typeof categoryMap;
@@ -56,6 +57,7 @@ export class FullProductCard extends Card<IFullProductCardData> {
             );
         }
     }
+
     protected set text(value: string) {
         this.textElement.textContent = value;
     }
@@ -64,23 +66,23 @@ export class FullProductCard extends Card<IFullProductCardData> {
         super.setImage(this.imageElement, source, this.title);
     }
 
-    // в зависимости от того находится ли товар в корзине, его можно либо добавить, либо удалить из корзины
-    protected set isInCart(value: boolean) {
-        if(value) {
-            this.addToCartButton.textContent = "Удалить из корзины";
-        } else {
-            this.addToCartButton.textContent = "Купить";
-        }
+    protected set buttonText(value: string) {
+        this.addToCartButton.textContent = value;
     }
 
-    // переопределим сеттер, так как кнопка добавления товара в корзу должны быть не активной, если цена = null
-    protected set price(value: number | null) {
-        if (value !== null) {
-            this.priceElement.textContent = `${value} синапсов`;
-            this.addToCartButton.disabled = false;
-        } else {
-            this.priceElement.textContent = "Недоступно";
-            this.addToCartButton.disabled = true;
-        }
+    protected set buttonDisabled(value: boolean) {
+        this.addToCartButton.disabled = value;
     }
+
+
+
+    // // в зависимости от того находится ли товар в корзине, его можно либо добавить, либо удалить из корзины
+    // protected set isInCart(value: boolean) {
+    //     if(value) {
+    //         this.addToCartButton.textContent = "Удалить из корзины";
+    //     } else {
+    //         this.addToCartButton.textContent = "Купить";
+    //     }
+    // }
+
 }
