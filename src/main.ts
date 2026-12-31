@@ -332,13 +332,13 @@ events.on("contacts:submitted", () => {
                         costDescription: resOrder.total,
                     }),
                 });
-            });
+                cart.clear();
+                buyer.clear();
+            }).catch((error) => console.log("Ошибка отправки данных заказа на сервер", error));
     }
 });
 
 // клик по кнопке "За новыми покупками!". Закрытие модального окна и подтверждение покупки
 events.on("order:closed", () => {
     modal.close();
-    cart.clear();
-    buyer.clear();
 });
