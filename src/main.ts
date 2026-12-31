@@ -291,7 +291,7 @@ events.on("buyer:changed", () => {
     paymentAddressForm.render({
         valid: !errors.payment && !errors.address,
         errors: touchedPaymentAddress
-            ? `${errors.payment ?? ""} ${errors.address ?? ""}`
+            ? [errors.payment, errors.address].filter(Boolean).join("; ")
             : "",
     });
 
@@ -304,7 +304,7 @@ events.on("buyer:changed", () => {
     contactsForm.render({
         valid: !errors.email && !errors.phone,
         errors: touchedContacts
-            ? `${errors.email ?? ""} ${errors.phone ?? ""}`
+            ? [errors.email, errors.phone].filter(Boolean).join("; ")
             : "",
     });
 });
