@@ -159,41 +159,20 @@ events.on("products:selected", () => {
 });
 
 // клик по кнопке "Купит"/"Удалить из корзины" на карточке с подробной информацией о товаре.
-// Добавить/удалить товар из корзины, который был выбран для просмотра подробного описания.
-// и перерисовать карточку с подробным описаием товара
+// Добавить/удалить товар из корзины, который был выбран для просмотра подробного описания и закрыть модалку.
 events.on("card:submitted", () => {
     const selectedProduct = products.getSelectedProduct();
     if (selectedProduct) {
-        // запомним в константе, наличие товара в корзине
+        // наличие товара в корзине
         const isInCart = cart.isInCart(selectedProduct.id);
 
-        // если цена null, то добавить товар в корзину нельзя, кнопка не доступна
-        const buttonDisabled = !selectedProduct.price;
-
-        let buttonText: string;
-        // Отображение и действие кнопки меняется в зависимости от наличия товара в корзине.
+        // Действие кнопки меняется в зависимости от наличия товара в корзине.
         // Если не в корзине - кнопка добавляет товар в нее, иначе удаляет
         if (!isInCart) {
             cart.addProduct(selectedProduct);
-            buttonText = "Купить";
         } else {
             cart.deleteProduct(selectedProduct.id);
-            buttonText = "Удалить из корзины";
         }
-
-        if (buttonDisabled) {
-            buttonText = "Недоступно";
-        }
-
-        fullProductCard.render({
-            title: selectedProduct.title,
-            price: selectedProduct.price,
-            category: selectedProduct.category,
-            text: selectedProduct.description,
-            image: selectedProduct.image,
-            buttonText: buttonText,
-            buttonDisabled: buttonDisabled,
-        });
     }
     modal.close();
 });
