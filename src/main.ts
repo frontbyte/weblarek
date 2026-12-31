@@ -5,7 +5,7 @@ import { ApiProductService } from "./components/ApiProductService";
 import { Api } from "./components/base/Api";
 import { API_URL } from "./utils/constants";
 import { CDN_URL } from "./utils/constants";
-import { IProductsApiResponse, TPayment } from "./types";
+import { IProductsApiResponse, TOrder, TPayment } from "./types";
 
 // подключение брокера событий
 import { EventEmitter } from "./components/base/Events";
@@ -247,14 +247,6 @@ events.on("payment:submitted", () => {
     });
 });
 
-// клик по кнопке оплатить на форме "контакты".
-// Вывод модального окна с информацией об успешном заказе.
-events.on("contacts:submitted", () => {
-    modal.render({
-        content: successOrder.render({ costDescription: cart.getTotal() }),
-    });
-});
-
 // При вводе в форму данных. Прочитать данные и записать в модель.
 events.on(
     "form:changed",
@@ -315,6 +307,32 @@ events.on("buyer:changed", () => {
             ? `${errors.email ?? ""} ${errors.phone ?? ""}`
             : "",
     });
+});
+
+
+// клик по кнопке оплатить на форме "контакты".
+// Отправить данные о заказе на сервер и в случае успеха вывод модального окна с информацией об успешном заказе.
+events.on("contacts:submitted", () => {
+    // отправка даных о заказе на сервер и получение подтверждения об успешном заказе
+    const buyerData = buyer.getBuyer();
+    const total = cart.getTotal();
+    const itemIds = cart.getProducts().map((item) => item.id);
+    if(Object.keys(buyer.validateBuyer()).length === 0) {
+        apiProductService.postOrder({
+            payment: buyerData.payment!,
+            email: buyerData.email!,
+            phone: buyerData.phone!,
+            address: buyerData.address!,
+            total: total,
+            items: itemIds,
+        }).then((resOrder) => {
+            modal.render({
+                content: successOrder.render({ costDescription: resOrder.total }),
+            });
+
+        })
+    }
+
 });
 
 // клик по кнопке "За новыми покупками!". Закрытие модального окна и подтверждение покупки
