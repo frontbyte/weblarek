@@ -1,4 +1,4 @@
-import { ensureAllElements } from "../../utils/utils";
+import { ensureAllElements, ensureElement } from "../../utils/utils";
 import { Form } from "./Form";
 import { IEvents } from "../base/Events";
 
@@ -17,28 +17,8 @@ export class ContactsForm extends Form<IContactsFormData> {
     ) {
         super(container);
 
-        const inputElements = ensureAllElements<HTMLInputElement>(
-            ".form__input",
-            this.container,
-        );
-
-        const emailElement = inputElements.find(
-            (inputElement) => inputElement.name === "email",
-        );
-        if (emailElement) {
-            this.emailElement = emailElement;
-        } else {
-            throw new Error("Не найден элемент email input");
-        }
-
-        const phoneElement = inputElements.find(
-            (inputElement) => inputElement.name === "phone",
-        );
-        if (phoneElement) {
-            this.phoneElement = phoneElement;
-        } else {
-            throw new Error("Не найден элемент phone input");
-        }
+        this.emailElement = ensureElement<HTMLInputElement>(".form__input[name=email]");
+        this.phoneElement = ensureElement<HTMLInputElement>(".form__input[name=phone]");
 
         // Submit — клик по кнопке оплатить на форме "контакты".
         this.container.addEventListener("submit", (event) => {
