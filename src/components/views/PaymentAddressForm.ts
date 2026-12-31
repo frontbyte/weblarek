@@ -24,7 +24,7 @@ export class PaymentAddressForm extends Form<IPaymentAddressFormData> {
         );
 
         this.addressElement = ensureElement<HTMLInputElement>(
-            ".form__input",
+            ".form__input[name=address]",
             this.container,
         );
 

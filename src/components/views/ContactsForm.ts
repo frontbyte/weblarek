@@ -17,8 +17,8 @@ export class ContactsForm extends Form<IContactsFormData> {
     ) {
         super(container);
 
-        this.emailElement = ensureElement<HTMLInputElement>(".form__input[name=email]");
-        this.phoneElement = ensureElement<HTMLInputElement>(".form__input[name=phone]");
+        this.emailElement = ensureElement<HTMLInputElement>(".form__input[name=email]", this.container);
+        this.phoneElement = ensureElement<HTMLInputElement>(".form__input[name=phone]", this.container);
 
         // Submit — клик по кнопке оплатить на форме "контакты".
         this.container.addEventListener("submit", (event) => {
