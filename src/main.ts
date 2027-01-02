@@ -316,26 +316,27 @@ events.on("contacts:submitted", () => {
     const buyerData = buyer.getBuyer();
     const total = cart.getTotal();
     const itemIds = cart.getProducts().map((item) => item.id);
-    if (Object.keys(buyer.validateBuyer()).length === 0) {
-        apiProductService
-            .postOrder({
-                payment: buyerData.payment!,
-                email: buyerData.email!,
-                phone: buyerData.phone!,
-                address: buyerData.address!,
-                total: total,
-                items: itemIds,
-            })
-            .then((resOrder) => {
-                modal.render({
-                    content: successOrder.render({
-                        costDescription: resOrder.total,
-                    }),
-                });
-                cart.clear();
-                buyer.clear();
-            }).catch((error) => console.log("Ошибка отправки данных заказа на сервер", error));
-    }
+    apiProductService
+        .postOrder({
+            payment: buyerData.payment!,
+            email: buyerData.email!,
+            phone: buyerData.phone!,
+            address: buyerData.address!,
+            total: total,
+            items: itemIds,
+        })
+        .then((resOrder) => {
+            modal.render({
+                content: successOrder.render({
+                    costDescription: resOrder.total,
+                }),
+            });
+            cart.clear();
+            buyer.clear();
+        })
+        .catch((error) =>
+            console.log("Ошибка отправки данных заказа на сервер", error),
+        );
 });
 
 // клик по кнопке "За новыми покупками!". Закрытие модального окна и подтверждение покупки
